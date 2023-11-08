@@ -5,19 +5,25 @@ using std::endl;
 
 int main() {
 
-int number = 0;
+    int number;
 
-cout <<"Geben Sie eine Zahl an die dreistellig ist!"<< endl;
-cin >> number;
+    cout <<"Geben Sie eine Zahl an die dreistellig ist!"<< endl;
+
+     cin >> number;
+
+    if(number <100 || number >999) {
+        cout <<"Sie haben keine dreistellige Zahl eingegeben"<<endl;
+
+    } else {
+        int first = number/100;
+        int second = (number % 100)/10;
+        int third = number % 10;
+
+        cout <<"Die erste Nummer:  "<<first<< endl;
+        cout <<"Die zweite Nummer: "<<second<< endl;
+        cout <<"Die dritte Nummer: "<<third<< endl;
 
 
-int first = number/100;
-int second = (number % 100)/10;
-int third = number % 10;
-
-cout <<"Die erste Nummer:  "<<first<< endl;
-cout <<"Die zweite Nummer: "<<second<< endl;
-cout <<"Die dritte Nummer: "<<third<< endl;
-
-return(0);
+    }
+    return 0;
 }
