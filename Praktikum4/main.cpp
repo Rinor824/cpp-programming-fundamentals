@@ -1,7 +1,6 @@
 #include <array>
 #include <iomanip>
 #include <iostream>
-// header Data included
 #include "defi.h"
 #include <stdlib.h>
 
@@ -10,6 +9,8 @@ using std::array;
 
 int Player = 0;
 int PlayerChoice;
+int remainingSafeFields;
+
 struct Cell {
     int status;
     int mineCount;
@@ -19,10 +20,9 @@ constexpr size_t row = 12;
 constexpr size_t col = 12;
 array<array<Cell, row>, col> field;
 
-
-
 void initialize(int mineCount) {
-    // Initialize the game board
+    remainingSafeFields = 12 * 12 - mineCount;
+
     for (int i = 0; i < 12; ++i) {
         for (int j = 0; j < 12; ++j) {
             field[i][j].status = hidden;
@@ -56,21 +56,21 @@ void display(bool debug) {
     cout << endl;
 
     for (int i = 0; i < 12; ++i) {
-        cout << setw(2) << i + 1 << "|";
+        cout << setw(2) << i + 1 << " ";
 
         for (int j = 0; j < 12; ++j) {
 
             if (field[i][j].status == revealed) {
                 if (field[i][j].mineCount == 0) {
-                    cout << "| .";
+                    cout << " .";
                 } else {
                     cout << field[i][j].mineCount << " ";
                 }
             } else {
                 if (debug && field[i][j].status == mine) {
-                    cout << "| X";
+                    cout << " X";
                 } else {
-                    cout << "| *";
+                    cout << " * ";
                 }
             }
         }
@@ -83,22 +83,24 @@ void display(bool debug) {
 }
 
 bool getUserInput(bool debug) {
-    int row, col;
-    cout << "Enter row and column (1-12, space separated): ";
-    cin >> row >> col;
+    while (true) {
+        int row, col;
+        cout << "Enter row and column (1-12, space separated): ";
+        cin >> row >> col;
 
-    if (row < 1 || row > 12 || col < 1 || col > 12) {
-        cout << "Invalid input. Try again.\n";
-        return true; // Continue the game
-    }
+        if (row >= 1 && row <= 12 && col >= 1 && col <= 12 /*&& row>= 'a' && row<= 'z' && col>= 'a' && col<= 'z'*/) {
+            if (field[row - 1][col - 1].status == mine) {
+                display(true);
+                cout << "BOOM! You hit a mine. Game over!\n";
+                return false; // End the game
+            } else {
+                field[row - 1][col - 1].status = revealed;
+                return true;
+            }
+        } else {
+            cout << "Invalid input. Try again.\n";
 
-    if (field[row][col].status == mine) {
-        display(true);
-        cout << "BOOM! You hit a mine. Game over!\n";
-        return false; // End the game
-    } else {
-        field[row][col].status = revealed;
-        return true;
+        }
     }
 }
 
@@ -134,6 +136,7 @@ bool checkNeighbours(int& remainingHidden) {
                     field[i][j].status = revealed;
                     boardChanged = true;
                     --remainingHidden;
+                    --remainingSafeFields;
 
                 }
             }
@@ -154,11 +157,12 @@ int main() {
         if (!getUserInput(false)) {
             break;
         }
-        if (!checkNeighbours(remainingHidden)) {
+        else if (!checkNeighbours(remainingHidden)) {
             display(false); // Display the final state of the board
             cout << "Congratulations! You won!\n";
             break;
         }
+        cout << "Verbleibende harmlose Felder: " << remainingSafeFields << endl;
     }
 
 }
