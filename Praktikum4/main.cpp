@@ -2,7 +2,7 @@
 #include <iomanip>
 #include <iostream>
 #include "defi.h"
-#include <stdlib.h>
+
 
 using namespace std;
 using std::array;
@@ -49,28 +49,28 @@ void initialize(int mineCount) {
 void display(bool debug) {
 
 
-    cout << " ";
+    cout << "";
     for (int i = 0; i <= 12; ++i) {
-        cout << i << "  "; //number cout 1 to 12
+        cout << setw(2) << i << "  "; //number cout 1 to 12
     }
     cout << endl;
 
     for (int i = 0; i < 12; ++i) {
-        cout << setw(2) << i + 1 << " ";
+        cout << setw(3) << i + 1 << " ";
 
         for (int j = 0; j < 12; ++j) {
 
             if (field[i][j].status == revealed) {
                 if (field[i][j].mineCount == 0) {
-                    cout << " .";
+                    cout << " .  ";
                 } else {
-                    cout << field[i][j].mineCount << " ";
+                    cout << setw(2) << field[i][j].mineCount << " ";
                 }
             } else {
                 if (debug && field[i][j].status == mine) {
-                    cout << " X";
+                    cout << " X  ";
                 } else {
-                    cout << " * ";
+                    cout << " *  ";
                 }
             }
         }
@@ -88,7 +88,7 @@ bool getUserInput(bool debug) {
         cout << "Enter row and column (1-12, space separated): ";
         cin >> row >> col;
 
-        if (row >= 1 && row <= 12 && col >= 1 && col <= 12 /*&& row>= 'a' && row<= 'z' && col>= 'a' && col<= 'z'*/) {
+        if (row >= 1 && row <= 12 && col >= 1 && col <= 12 ) {
             if (field[row - 1][col - 1].status == mine) {
                 display(true);
                 cout << "BOOM! You hit a mine. Game over!\n";
@@ -106,6 +106,10 @@ bool getUserInput(bool debug) {
 
 
 bool revealedEmptyNeighbour(int x, int y) {
+    if (field[x][y].status == mine) {
+        return false; // Stop revealing if the current cell is a mine
+    }
+
     for (int dx = -1; dx <= 1; ++dx) {
         for (int dy = -1; dy <= 1; ++dy) {
             int ni = x + dx;
@@ -115,15 +119,15 @@ bool revealedEmptyNeighbour(int x, int y) {
                 field[ni][nj].status == revealed && field[ni][nj].mineCount == 0) {
                 return true;
             }
-            if (ni >= 0 && ni < 12 && nj >= 0 && nj < 12 && field[ni][nj].status == mine) { //How many bombs near
+            if (ni >= 0 && ni < 12 && nj >= 0 && nj < 12 && field[ni][nj].status == mine) {
                 ++field[x][y].mineCount;
-
             }
-
         }
     }
+
     return false;
 }
+
 
 bool checkNeighbours(int& remainingHidden) {
     bool boardChanged = false;
