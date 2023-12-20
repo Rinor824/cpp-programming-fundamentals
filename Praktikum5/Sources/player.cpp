@@ -8,7 +8,7 @@ Player::Player(const string& playerName) : m_gamesWon(0), m_gamesLost(0), m_play
 }
 string Player::getName()   {
 
-    cout << "Hello\n"<<endl;
+   // cout << "Hello\n"<<endl;
     return m_playerName;
 }
 int Player::getGamesPlayed() const{

@@ -26,13 +26,15 @@ void Battleship::play() {
         cout << "Enter the column: ";
         cin >> col;
 
-        bool hit = m_boards[1 - activePlayerIdx].hit(row, col);
-        m_boards[activePlayerIdx].mark(row, col, hit);
 
-        cout << (hit ? "Hit!\n" : "Missed.\n");
+        if (m_boards[1 - activePlayerIdx].hit(row, col)) {
+            cout << "Hit!\n";
+        } else {
+            cout << "Missed.\n";
+            m_boards[activePlayerIdx].mark(row, col, false);
+        }
 
         gameEnd = m_boards[1 - activePlayerIdx].allShipsSunk();
-
         activePlayerIdx = 1 - activePlayerIdx;
     }
 

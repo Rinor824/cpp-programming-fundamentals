@@ -1,4 +1,5 @@
 #include "ship.h"
+#include <stdexcept>
 using namespace std;
 
 Ship::Ship(){
@@ -44,26 +45,26 @@ bool Ship::hasPartIn(int row, int col){
 }
 
 
-bool Ship::isDamaged(){
-    for (Part part : m_parts){
-        if (Ship::isDamaged() == true){
+bool Ship::isDamaged() {
+    for (Part part : m_parts) {
+        if (part.isDamaged()) {
             return true;
         }
     }
-
     return false;
 }
 
-bool Ship::isSunk(){
-    for (Part part : m_parts){
-        if (Ship::isDamaged() == true){
-            return true;
 
+
+    bool Ship::isSunk() {
+        for (Part part : m_parts) {
+            if (part.isDamaged()) {
+                return true;
+            }
         }
-    }
         return false;
-
     }
+
 
 
 Part& Ship::getPartIn(int row, int col){
