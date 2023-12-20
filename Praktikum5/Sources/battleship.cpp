@@ -27,6 +27,9 @@ void Battleship::play() {
         cin >> col;
 
 
+
+
+
         if (m_boards[1 - activePlayerIdx].hit(row, col)) {
             cout << "Hit!\n";
         } else {
@@ -34,9 +37,13 @@ void Battleship::play() {
             m_boards[activePlayerIdx].mark(row, col, false);
         }
 
-        gameEnd = m_boards[1 - activePlayerIdx].allShipsSunk();
+         if (m_boards[1 - activePlayerIdx].allShipsSunk()){
+               cout << "Game over. Winner: " << m_players[activePlayerIdx].getName() << endl;
+            gameEnd = true;
+        }
+        }
         activePlayerIdx = 1 - activePlayerIdx;
     }
 
-    cout << "Game over. Winner: " << m_players[activePlayerIdx].getName() << endl;
-}
+
+
