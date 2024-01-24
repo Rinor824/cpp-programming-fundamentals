@@ -1,80 +1,138 @@
-#include "park.h"
-#include "herbivoren.h"
-#include "karnivoren.h"
 #include <iostream>
 #include <vector>
-using std::vector;
+#include <cstdlib>
+#include <ctime>
+#include <algorithm>
+#include "herbivoren.h"
+#include "karnivoren.h"
+#include "random.h"
+#include "Dino.h"
+#include "park.h"
 
-using namespace std;
+Park::Park(        const string race,
+                   double age,
+                   double weight,
+                   double weightMax,
+                   double growthRate,
+                   double chanceRepro,
+                   double hide_chance,
+                   Herbivoren hide
+)
+        : Dino(race,age,weight,weightMax,growthRate,chanceRepro,hide_chance) ,Herbivoren(hide)
+           {
+    weight = (rand() % 100 + 50) / 100.0 * weightMax; // Random initial weight between 50% and 150% of max weight
+}
 
-Park::Park(int brachiosaurCount, int parasaurolophusCount, int tRexCount, int raptorCount)
-        : herbivores(herbivores), carnivores(carnivores) {
+void passingTime(std::vector<Dino>& herbivoren, std::vector<Dino>& karnivoren);
+void reproduce(Dino& parent, std::vector<Dino>& herbivoren, std::vector<Dino>& karnivoren);
+void hunt(Dino& predator, std::vector<Dino>& herbivoren);
+void dieOrReproduce(Dino& dino, std::vector<Dino>& herbivoren, std::vector<Dino>& karnivoren);
+void printPopulation(const std::vector<Dino>& dinos);
+
+const int timeSteps = 12;
+const int maxPopulation = 100;
 
 
-    int Park::passingTime() {
-        // Aging and reproduction for herbivores
-        for (auto &herbivore: herbivores) {
-            herbivore.age();
-            if (herbivore.isReadyToReproduce()) {
-                // Assuming reproduction results in 3 offspring for Parasaurolophusse
-                int offspringCount = (herbivore.getType() == "Parasaurolophus") ? 3 : 1;
-                for (int i = 0; i < offspringCount; ++i) {
-                    herbivores.push_back(herbivore.reproduce());
-                }
-            }
+void passingTime(std::vector<Dino>& herbivoren, std::vector<Dino>& karnivoren) {
+    for (auto& dino : herbivoren) {
+        dino.age();
+        dino.weight() == (1 + dino.growthRate());
+
+        if (static_cast<double>(rand()) / RAND_MAX < dino.breed())  {
+            reproduce(dino, herbivoren, karnivoren);
         }
 
-        // Aging and reproduction for carnivores
-        for (auto &carnivore: carnivores) {
-            carnivore.age();
-            if (carnivore.isReadyToReproduce()) {
-                carnivores.push_back(carnivore.reproduce());
-            }
-            // Assuming carnivores hunt for food (you need to implement the hunting logic)
-            if (!carnivore.hunt(herbivores)) {
-                // Carnivore failed to hunt and may starve
-                // Remove the carnivore from the park
-                carnivores.erase(std::remove(carnivores.begin(), carnivores.end(), carnivore), carnivores.end());
-            }
+        if (dino.age() > 10 || static_cast<double>(rand()) / RAND_MAX > dino.hide_chance()) {
+            hunt(dino, herbivoren);
         }
 
-        // Remove dinosaurs that died of old age
-        herbivores.erase(
-                std::remove_if(herbivores.begin(), herbivores.end(), [](const Herbivoren &h) { return h.isDead(); }),
-                herbivores.end());
-        carnivores.erase(
-                std::remove_if(carnivores.begin(), carnivores.end(), [](const Karnivoren &c) { return c.isDead(); }),
-                carnivores.end());
-
-        // Ensure the total population does not exceed the limit (100)
-        limitPopulation();
-
-        // Display the current population
-        printPopulation();
-
-        return Time++;
-    }
-
-    void Park::limitPopulation() {
-        int totalPopulation = herbivores.size() + carnivores.size();
-        if (totalPopulation > 100) {
-            // Remove excess dinosaurs
-            int excessCount = totalPopulation - 100;
-            for (int i = 0; i < excessCount; ++i) {
-                if (!herbivores.empty()) {
-                    herbivores.pop_back();
-                } else if (!carnivores.empty()) {
-                    carnivores.pop_back();
-                }
-            }
+        if (dino.age() > 20) {
+            dieOrReproduce(dino, herbivoren, karnivoren);
         }
     }
 
-    void Park::printPopulation() const {
-        cout << "Time: " << Time << "\n";
-        cout << "Herbivores: " << herbivores.size() << "\n";
-        cout << "Carnivores: " << carnivores.size() << "\n";
-        cout << "Total Population: " << herbivores.size() + carnivores.size() << "\n";
-        cout << "---------------------------------------\n"endl;
+    for (auto& dino : karnivoren) {
+       // dino.age()++;
+        dino.weight() == (1 + dino.growthRate());
+
+        if (static_cast<double>(rand()) / RAND_MAX < dino.breed()) {
+            reproduce(dino, herbivoren, karnivoren);
+        }
+
+        if (dino.age() > 10 || static_cast<double>(rand()) / RAND_MAX > dino.hide_chance()) {
+            hunt(dino, herbivoren);
+        }
+
+        if (dino.age() > 20) {
+            dieOrReproduce(dino, herbivoren, karnivoren);
+        }
     }
+}
+
+void reproduce(Dino& parent, std::vector<Dino>& herbivoren, std::vector<Dino>& karnivoren) {
+    if (parent.race() == "Parasaurolophus") {
+        int numOffspring = 3;
+        for (int i = 0; i < numOffspring; ++i) {
+            herbivoren.push_back(Dino("Parasaurolophus", 1500, 0.2, 0.4, 0.85, 0.5, 0.5));
+        }
+    } else {
+        karnivoren.push_back(Dino(parent.race(),parent.age(), parent.weight(), parent.weightMax(), parent.growthRate(), parent.chanceRepro(), parent.hide_chance() ));
+    }
+}
+
+void hunt(Dino& predator, std::vector<Dino>& herbivoren) {
+    for (auto it = herbivoren.begin(); it != herbivoren.end();) {
+        if (static_cast<double>(rand()) / RAND_MAX < 0.5) {  // Assume 50% chance of successful hunt
+            it = herbivoren.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void dieOrReproduce(Dino& dino, std::vector<Dino>& herbivoren, std::vector<Dino>& karnivoren) {
+    if (static_cast<double>(rand()) / RAND_MAX < dino.breed()) {
+        reproduce(dino, herbivoren, karnivoren);
+    } else {
+        auto& population = (dino.race() == "Parasaurolophus") ? herbivoren : karnivoren;
+
+        // Manual search for the element in the population
+        auto it = population.begin();
+        while (it != population.end()) {
+          /*  if (*it == dino) {
+                // Element found, erase it and break out of the loop
+                population.erase(it);*/
+                break;
+            }
+            ++it;
+        }
+    }
+
+
+
+void printPopulation(const std::vector<Dino>& dinos) {
+    std::cout << "Population: ";
+    for (Dino dino : dinos) {
+        std::cout << dino.race() << " ";
+    }
+    std::cout << std::endl;
+}
+
+
+void Park::Pop(){
+    std::vector<Dino> herbivoren;
+    std::vector<Dino> karnivoren;
+
+    for (int i = 0; i < timeSteps; ++i) {
+        ::passingTime(herbivoren, karnivoren);
+        ::printPopulation(herbivoren);
+        ::printPopulation(karnivoren);
+
+        if (herbivoren.size() + karnivoren.size() >= maxPopulation) {
+            std::cout << "Maximum population reached. Simulation ending." << std::endl;
+            break;
+        }
+    }
+
+    //return 0;
 }

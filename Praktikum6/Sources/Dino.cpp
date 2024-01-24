@@ -1,57 +1,94 @@
 #include "Dino.h"
 #include <iostream>
-#include <stdexcept>
-#include <ctime>
-#include <random>
+#include "random.h"
 using namespace std;
 
-std::random_device rd;
-std::mt19937 gen(rd());
 
-Dino::Dino(int weight1, int weightMax1) : m_weight(weight1),m_weightMax(weightMax1)
+
+Dino::Dino(        const string race,
+                   double age,
+                   double weight,
+                   double weightMax,
+                   double growthRate,
+                   double chanceRepro,
+                   double hide_chance
+
+) : m_weight(weight),m_weightMax(weightMax)
 {
 
 }
 
-int Dino::weight(){
-    m_weight = 1;
-}
+const double Dino::growthRate() {
+    return m_growthRate;
+};
+// The actually weight of the Dino
+//
 
-int Dino::weightMax() const {
+const double Dino::weight(){
+    //Gewicht um die Wachstumsrate erhöhen
+    if (m_weight < m_weightMax) {
+        m_weight = m_weight + m_growthRate;
+    }
+
+    return m_weight;
+}
+// The max weight of the Dino
+//
+
+const double Dino::weightMax() const {
     return m_weightMax;
 
 }
-int Dino::age(){
-    if (weight() < weightMax()){
-        Dino::age() +1;
+// The age of the Dino
+//
+
+
+const double Dino::age()  {
+    bool dieOld = false;
+    double growthRate = m_weightMax * m_growthRate;
+
+
+    //Zu einem bestimmten Prozentsatz stirbt das Tier an Altersschwäche
+    if (m_weight >= m_weightMax) {
+        int Numb = m_chanceReprod * 100.0;
+        int randomNumber = getRandom(1, 100);
+
+        if (randomNumber <= Numb) {
+            dieOld = true;
+        } else {
+            dieOld = false;
+        }
     }
 
-
-
-    m_age = 1;
-};
-
-int Dino::die() const {
-    if (m_age == 100) {
-        int DinoName;
-        cout << "The dino" <<DinoName << "died" << endl;
-    }
+    return dieOld;
 }
 
 bool Dino::breed(){
 
-        uniform_int_distribution<int> breedCh(a, b );
-        int breedChance = breedCh(gen);
-        if (breedChance) {
-            cout<< "The dino attempted to breed but was unsuccessful." <<endl;
+bool breedsuccess;
+    int percentageNumberSpace = m_chanceReprod * 100.0;
+    int randomNumber = getRandom(1, 100);
+    if (randomNumber <= percentageNumberSpace) {
+        if (breedsuccess) {
+            cout << "The dino attempted to breed but was unsuccessful." << endl;
             return false;
         } else {
             cout << "The dinosaur has successfully bred." << endl;
             return true;
         }
-
+    }
 };
 
-string raise(){
+const string Dino::race() {
 
+return m_race;
+}
+
+const double Dino::hide_chance(){
+    return m_hidechance;
+}
+
+
+const double Dino::chanceRepro(){
+    return m_chanceReprod;
 }

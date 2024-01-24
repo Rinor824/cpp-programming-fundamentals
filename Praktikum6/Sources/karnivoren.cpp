@@ -1,22 +1,28 @@
 #include "karnivoren.h"
 #include "Dino.h"
 #include <iostream>
-#include <stdexcept>
-#include <ctime>
-#include <random>
+#include "random.h"
 using namespace std;
 
-std::random_device rd;
-std::mt19937 gen(rd());
 
 
-Karnivoren::Karnivoren() {}
 
-bool hunt() {
-    std::uniform_int_distribution<int> huntCh(1, 2);
-    int huntChance = huntCh(gen);
+Karnivoren::Karnivoren( const string race,
+                        double age,
+                        double weight,
+                        double weightMax,
+                        double growthRate,
+                        double chanceRepro,
+                        double hide_chance, const int huntChance)
+: Dino(race,age,weight,weightMax,growthRate,chanceRepro,hide_chance){}
 
-    if (huntChance <= 2) {
+/*bool hunt(const int & weightOfHerbivore) {
+
+    bool weightsMore = false;
+    int currentWeight = dino.weight();
+    int huntChance = getRandom(1, 100);
+
+    if (currentWeight > weightOfHerbivore) {
         // Successful hunt
         std::cout << "Hunt successful!" << std::endl;
         return true;
@@ -28,3 +34,4 @@ bool hunt() {
     }
 }
 
+*/

@@ -21,24 +21,32 @@ public:
 
 
 
-    Dino(int weight1, int weightMax1);
+    Dino(        const string race,
+                 double age,
+                 double weight,
+                 double weightMax,
+                 double growthRate,
+                 double chanceRepro,
+                 double hide_chance
 
-    int weight();
+    );
 
+ const   double weight();
 
+ const   double growthRate();
 
-    int weightMax() const;
+  const  double weightMax() const;
 
 //    Hinzu kommt eine Methode age(),die das Altern der Tiere simuliert: Ist das Tier noch nicht
 //    ausgewachsen(hat also das Maximalgewicht noch nicht erreicht), so nimmt es pro Alterungsschritt
 //    (also pro Methodenaufruf) um einen angegebenen Prozentsatz zu.
 
 
-    int age();
+
 //    Ausgewachsene Tiere haben da gegen eine Chance,an Altersschwäche zu sterben.
 //    Die Wahrscheinlichkeit hierfür ist gleich der vorherigen Wachstumsrate des Tiers.
 
-    int die() const;
+const double age() ;
 
 //    Futter ist auf Isla Nublar ausreichend vorhanden, sodass sich die Tiere fast beliebig vermehren
 //    können. Ergänzen
@@ -52,15 +60,17 @@ public:
 //    Neben den Gewichtsangaben gehört jedes Tier natürlich einer bestimmten Rasse an,
 //    die hier als String gespeichert werden soll.
 
-    string raise(){
-
-
-    }
+    const string race() ;
+    const double hide_chance();
+    const double chanceRepro();
 
 private:
     int m_weight;
     int m_weightMax;
-
+    string m_race;
+    int m_growthRate;
+    int m_chanceReprod;
+    int m_hidechance;
     int m_age;
 
 

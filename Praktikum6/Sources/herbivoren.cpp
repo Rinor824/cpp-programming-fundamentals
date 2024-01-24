@@ -1,53 +1,36 @@
 #include "herbivoren.h"
 #include <iostream>
-#include <stdexcept>
-#include <ctime>
-#include <random>
+#include "random.h"
 using namespace std;
 
 int m_hidechance();
 
-std::random_device rd;
-std::mt19937 gen(rd());
 
-Herbivoren::Herbivoren() : m_hidechance() {
+
+Herbivoren::Herbivoren( const string race,
+                        double age,
+                        double weight,
+                        double weightMax,
+                        double growthRate,
+                        double chanceRepro,
+                        double hide_chance,
+                        int hide)
+        : Dino(race,age,weight,weightMax,growthRate,chanceRepro,hide_chance), m_hidechance(hidechance), hidechance(m_chancesuccess) {
 
 }
 
-    bool Herbivoren::hide() {
-
-        if (hide()) {
+    int Herbivoren::hide() {
+        int hideChance = getRandom(1, 100);
+        bool m_chancesuccess = false;
+        int succees = m_chancesuccess * 100;
+        if (hideChance <= succees) {
             return true;
         } else {
             return false;
         }
-    }
-
-
-    int Brachiosaurus() {
-
-        uniform_int_distribution<int> hidech(1, 2);
-        int hideChance = hidech(gen);
-        if (hideChance < 2) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-    }
-
-    int m_hidechance() {
-        return hide();
-    }
-
-    int Parasaurolophus() {
-
-        uniform_int_distribution<int> hidech(1, 4);
-        int hideChance = hidech(gen);
-        if (hideChance < 3) {
-            Herbivoren::hide();
-        } else {
-            !Herbivoren::hide();
-        }
 
     }
+
+//   const int hidechance() {
+  //      return m_hidechance();
+   // }

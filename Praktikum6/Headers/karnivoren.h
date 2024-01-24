@@ -5,8 +5,16 @@ class Karnivoren : public Dino
 {
 public:
 
-    Karnivoren();
-    Karnivoren(Dino dino);
+
+    Karnivoren( const string race,
+                double age,
+                double weight,
+                double weightMax,
+                double growthRate,
+                double chanceRepro,
+                double hide_chance,
+                const int huntChance
+                );
 
     Dino weightMax();
     Dino weight();
@@ -25,7 +33,7 @@ public:
 */
 
 
-bool hunt();
+bool hunt(const int & weightOfHerbivore);
 
 
 /*
